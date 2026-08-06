@@ -1,0 +1,337 @@
+-- ============================================================
+-- UI Theme: Cloud Script (By Cloud) - Fixed Flying System
+-- Included: 20 Unique Functions + Toggle UI Button
+-- ============================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+LocalPlayer.CharacterAdded:Connect(function(char) Character = char end)
+
+-- 1. Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CloudScriptUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- 2. Toggle UI Button (ปุ่มเปิด-ปิด UI)
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Name = "ToggleBtn"
+ToggleBtn.Size = UDim2.new(0, 100, 0, 35)
+ToggleBtn.Position = UDim2.new(0.02, 0, 0.2, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(135, 206, 235) -- Cloud Blue
+ToggleBtn.Text = "☁️ Open UI"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.FredokaOne
+ToggleBtn.TextSize = 14
+ToggleBtn.Parent = ScreenGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 12)
+ToggleCorner.Parent = ToggleBtn
+
+-- 3. Main Frame (หน้าต่างหลัก)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 320, 0, 420)
+MainFrame.Position = UDim2.new(0.35, 0, 0.25, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(240, 248, 255) -- Alice Blue (Cloud theme)
+MainFrame.ClipsDescendants = true
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true -- สามารถลากขยับ UI ได้
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 16)
+MainCorner.Parent = MainFrame
+
+-- Top Title Bar
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, 0, 0, 40)
+TitleLabel.BackgroundColor3 = Color3.fromRGB(114, 182, 235)
+TitleLabel.Text = "☁️ CLOUD SCRIPT Hub (20-in-1)"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.Font = Enum.Font.FredokaOne
+TitleLabel.TextSize = 16
+TitleLabel.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 16)
+TitleCorner.Parent = TitleLabel
+
+-- Scroll Container for Buttons
+local ScrollContainer = Instance.new("ScrollingFrame")
+ScrollContainer.Size = UDim2.new(0.92, 0, 0.85, 0)
+ScrollContainer.Position = UDim2.new(0.04, 0, 0.12, 0)
+ScrollContainer.BackgroundTransparency = 1
+ScrollContainer.CanvasSize = UDim2.new(0, 0, 0, 750)
+ScrollContainer.ScrollBarThickness = 6
+ScrollContainer.ScrollBarImageColor3 = Color3.fromRGB(135, 206, 235)
+ScrollContainer.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollContainer
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 8)
+
+-- Animation Open/Close UI
+ToggleBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+	if MainFrame.Visible then
+		ToggleBtn.Text = "☁️ Close UI"
+	else
+		ToggleBtn.Text = "☁️ Open UI"
+	end
+end)
+
+-- Helper Function: สร้างปุ่มสคริปต์
+local function CreateScriptButton(btnText, onClickFunc)
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1, -10, 0, 30)
+	Btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Btn.Text = btnText
+	Btn.TextColor3 = Color3.fromRGB(70, 130, 180)
+	Btn.Font = Enum.Font.SourceSansBold
+	Btn.TextSize = 14
+	Btn.Parent = ScrollContainer
+
+	local Corner = Instance.new("UICorner")
+	Corner.CornerRadius = UDim.new(0, 8)
+	Corner.Parent = Btn
+
+	local Stroke = Instance.new("UIStroke")
+	Stroke.Color = Color3.fromRGB(176, 224, 230)
+	Stroke.Thickness = 1.5
+	Stroke.Parent = Btn
+
+	Btn.MouseButton1Click:Connect(onClickFunc)
+end
+
+-- ============================================================
+-- 20 FUNCTIONS IMPLEMENTATION
+-- ============================================================
+
+-- 1. WalkSpeed Boost (เพิ่มความเร็วเดิน)
+CreateScriptButton("1. Speed Boost (วิ่งเร็ว)", function()
+	if Character and Character:FindFirstChild("Humanoid") then
+		Character.Humanoid.WalkSpeed = 50
+	end
+end)
+
+-- 2. JumpPower Boost (กระโดดสูง)
+CreateScriptButton("2. High Jump (กระโดดสูง)", function()
+	if Character and Character:FindFirstChild("Humanoid") then
+		Character.Humanoid.UseJumpPower = true
+		Character.Humanoid.JumpPower = 120
+	end
+end)
+
+-- 3. Reset Speed & Jump (รีเซ็ตความเร็ว/การกระโดด)
+CreateScriptButton("3. Reset Speed/Jump (ค่าปกติ)", function()
+	if Character and Character:FindFirstChild("Humanoid") then
+		Character.Humanoid.WalkSpeed = 16
+		Character.Humanoid.JumpPower = 50
+	end
+end)
+
+-- 4. Infinite Jump (กระโดดกลางอากาศได้เรื่อยๆ)
+local infJumpEnabled = false
+CreateScriptButton("4. Toggle Inf Jump (โดดร่ม/โดดรัว)", function()
+	infJumpEnabled = not infJumpEnabled
+	if infJumpEnabled then
+		UserInputService.JumpRequest:Connect(function()
+			if infJumpEnabled and Character and Character:FindFirstChild("Humanoid") then
+				Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+		end)
+	end
+end)
+
+-- 5. Noclip (เดินทะลุกำแพง)
+local noclip = false
+RunService.Stepped:Connect(function()
+	if noclip and Character then
+		for _, v in pairs(Character:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end
+end)
+CreateScriptButton("5. Toggle Noclip (เดินทะลุตึก/กำแพง)", function()
+	noclip = not noclip
+end)
+
+-- 6. Fly Script (ระบบบินเต็มรูปแบบ บินตามทิศทางกล้อง)
+local flying = false
+local flySpeed = 50
+local flyConnection = nil
+local bv, bg = nil, nil
+
+CreateScriptButton("6. Toggle Fly (ระบบบินตามสายตา)", function()
+	flying = not flying
+	local root = Character and Character:FindFirstChild("HumanoidRootPart")
+	local hum = Character and Character:FindFirstChild("Humanoid")
+
+	if flying and root and hum then
+		hum.PlatformStand = true
+
+		bv = Instance.new("BodyVelocity")
+		bv.Name = "FlyVelocity"
+		bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+		bv.Velocity = Vector3.zero
+		bv.Parent = root
+
+		bg = Instance.new("BodyGyro")
+		bg.Name = "FlyGyro"
+		bg.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+		bg.CFrame = root.CFrame
+		bg.Parent = root
+
+		flyConnection = RunService.RenderStepped:Connect(function()
+			if flying and root and hum then
+				local cam = workspace.CurrentCamera
+				local moveDir = hum.MoveDirection
+
+				bg.CFrame = cam.CFrame
+				if moveDir.Magnitude > 0 then
+					bv.Velocity = cam.CFrame:VectorToWorldSpace(cam.CFrame:VectorToObjectSpace(moveDir * flySpeed))
+				else
+					bv.Velocity = Vector3.zero
+				end
+			end
+		end)
+	else
+		if hum then hum.PlatformStand = false end
+		if flyConnection then flyConnection:Disconnect() end
+		if root then
+			if root:FindFirstChild("FlyVelocity") then root.FlyVelocity:Destroy() end
+			if root:FindFirstChild("FlyGyro") then root.FlyGyro:Destroy() end
+		end
+	end
+end)
+
+-- 7. ESP Names (มองเห็นชื่อผู้เล่นอื่นผ่านกำแพง)
+CreateScriptButton("7. Player ESP (มองเห็นชื่อทะลุกำแพง)", function()
+	for _, p in pairs(Players:GetPlayers()) do
+		if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("Head") then
+			if not p.Character.Head:FindFirstChild("CloudESP") then
+				local bb = Instance.new("BillboardGui")
+				bb.Name = "CloudESP"
+				bb.AlwaysOnTop = true
+				bb.Size = UDim2.new(0, 100, 0, 30)
+				bb.StudsOffset = Vector3.new(0, 2, 0)
+				bb.Parent = p.Character.Head
+
+				local lbl = Instance.new("TextLabel")
+				lbl.Size = UDim2.new(1, 0, 1, 0)
+				lbl.BackgroundTransparency = 1
+				lbl.Text = p.Name
+				lbl.TextColor3 = Color3.fromRGB(255, 0, 0)
+				lbl.Font = Enum.Font.SourceSansBold
+				lbl.TextSize = 14
+				lbl.Parent = bb
+			end
+		end
+	end
+end)
+
+-- 8. Fullbright (ปลดล็อกความสว่าง/เปิดไฟในแมพ)
+CreateScriptButton("8. Fullbright (มองในที่มืด)", function()
+	Lighting.Brightness = 2
+	Lighting.ClockTime = 14
+	Lighting.FogEnd = 100000
+	Lighting.GlobalShadows = false
+end)
+
+-- 9. Teleport to Random Player (วาร์ปไปหาคนอื่นแบบสุ่ม)
+CreateScriptButton("9. TP to Random Player (วาร์ปไปหาคนอื่น)", function()
+	local plrs = Players:GetPlayers()
+	if #plrs > 1 then
+		local target = plrs[math.random(1, #plrs)]
+		if target ~= LocalPlayer and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+			Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+		end
+	end
+end)
+
+-- 10. Click TP (วาร์ปไปตำแหน่งที่เมาส์คลิก)
+CreateScriptButton("10. Click TP (คลิกเพื่อวาร์ป)", function()
+	local mouse = LocalPlayer:GetMouse()
+	if mouse and Character and Character:FindFirstChild("HumanoidRootPart") then
+		Character.HumanoidRootPart.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
+	end
+end)
+
+-- 11. Btools (ให้เครื่องมือลบหรือขยับบล็อก)
+CreateScriptButton("11. Get BTools (อุปกรณ์สร้าง/ลบ)", function()
+	local tool1 = Instance.new("HopperBin", LocalPlayer.Backpack)
+	tool1.BinType = Enum.BinType.Hammer
+	local tool2 = Instance.new("HopperBin", LocalPlayer.Backpack)
+	tool2.BinType = Enum.BinType.Clone
+	local tool3 = Instance.new("HopperBin", LocalPlayer.Backpack)
+	tool3.BinType = Enum.BinType.Grab
+end)
+
+-- 12. Reset Character (ฆ่าตัวตาย/เกิดใหม่)
+CreateScriptButton("12. Respawn / Reset (เกิดใหม่)", function()
+	if Character and Character:FindFirstChild("Humanoid") then
+		Character.Humanoid.Health = 0
+	end
+end)
+
+-- 13. Remove Fog (ลบหมอกควันออก)
+CreateScriptButton("13. Remove Fog (ลบหมอกเคลียร์หน้าจอ)", function()
+	Lighting.FogEnd = 9e9
+end)
+
+-- 14. Low Graphics / Anti-Lag (ลดกราฟิกเพิ่ม FPS)
+CreateScriptButton("14. Anti-Lag (ลดกระตุก/เพิ่ม FPS)", function()
+	for _, v in pairs(game:GetDescendants()) do
+		if v:IsA("Part") or v:IsA("UnionOperation") or v:IsA("MeshPart") then
+			v.Material = Enum.Material.SmoothPlastic
+		elseif v:IsA("Decal") or v:IsA("Texture") then
+			v:Destroy()
+		end
+	end
+end)
+
+-- 15. Change FOV (ขยายมุมมองสายตา)
+CreateScriptButton("15. Max FOV (ขยายมุมมองภาพ)", function()
+	workspace.CurrentCamera.FieldOfView = 120
+end)
+
+-- 16. Reset FOV (คืนค่ามุมมองภาพ)
+CreateScriptButton("16. Reset FOV (ค่ามุมมองปกติ)", function()
+	workspace.CurrentCamera.FieldOfView = 70
+end)
+
+-- 17. Field of Gravity (ลดแรงโน้มถ่วง/ตัวเบา)
+CreateScriptButton("17. Low Gravity (แรงโน้มถ่วงต่ำ)", function()
+	workspace.Gravity = 50
+end)
+
+-- 18. Normal Gravity (คืนค่าแรงโน้มถ่วง)
+CreateScriptButton("18. Reset Gravity (แรงโน้มถ่วงปกติ)", function()
+	workspace.Gravity = 196.2
+end)
+
+-- 19. Shift Lock Enabler (เปิดใช้งาน Shift Lock)
+CreateScriptButton("19. Force Shift Lock (เปิดระบบล็อคเป้า)", function()
+	LocalPlayer.DevEnableMouseLock = true
+end)
+
+-- 20. Invisible Chat / Announce Notification (แจ้งเตือนความพร้อมใช้งาน)
+CreateScriptButton("20. Cloud Notification (เช็คสถานะ UI)", function()
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "☁️ Cloud Hub",
+		Text = "สคริปต์ทำงานสมบูรณ์ 100%!",
+		Duration = 5
+	})
+end)
